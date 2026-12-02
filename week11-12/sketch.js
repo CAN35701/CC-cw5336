@@ -13,12 +13,8 @@ let movedistance1, movedistance2;
 let x = 0;
 
 async function setup() {
-  translate(windowWidth/2-950, windowHeight/2-400);
-  createCanvas(1900, 800);
-  textAlign(CENTER);
-  textSize(50);
+  createCanvas(windowWidth, windowHeight);
   await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
-
   backgroundImg = await loadImage("media/background.png");
   mapImg = await loadImage("media/worldmap.png");
   // world map resource ⬇️
@@ -26,9 +22,10 @@ async function setup() {
 }
 
 async function mousePressed() {
-  if (mouseX >= 600 && mouseX <= 1800 && mouseY >= 50 && mouseY <= 650) {
-    lon = map(mouseX, 600, 1800, -180, 180);
-    lat = map(mouseY, 50, 650, 90, -90);
+  if (mouseX >= windowWidth/2-350 && mouseX <= windowWidth/2+850 
+    && mouseY >= windowHeight/2-350 && mouseY <= windowHeight/2+250) {
+    lon = map(mouseX, windowWidth/2-350, windowWidth/2+850, -180, 180);
+    lat = map(mouseY, windowHeight/2-350, windowHeight/2+250, 90, -90);
     await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
   }
 }
@@ -52,24 +49,32 @@ async function gotData(data) {
 
 function draw() {
   background(255);
-  fill(0);
+  push();
+  translate(windowWidth/2-950, windowHeight/2-400);
   imageMode(CORNER);
   image(backgroundImg, 0, 0, 1900, 700);
+  fill(0);
+  textAlign(CENTER);
+  textSize(50);
+  textStyle(BOLD);
+  text("Click anywhere on the map to check the weather",950,-50);
+  textSize(30);
+  text("This map is a stylized, hand-drawn reinterpretation of BlankMap-Equirectangular from Wikimedia Commons,\nnot intended for geographic accuracy or political endorsement.",950,800);
   image(mapImg, 600, 50, 1200, 600);
   if (currentWeather) {
     textSize(30);
-    textStyle(BOLD);
     text(currentWeather.name, 300, 120);//city name
-    text(weatherCondition, 300, height-250); //weather condition
+    text(weatherCondition, 300, 800-250); //weather condition
     textSize(50);
-    text(round(currentWeather.main.temp) + "°F", 300, height-180);
+    text(round(currentWeather.main.temp) + "°F", 300, 800-180);
     imageMode(CENTER);
     angleMode(DEGREES);
     x += 5;
     movedistance1 = sin(x)*5;
     movedistance2 = cos(x)*5;
-    image(currentImg, 330 + movedistance1, height/2 -80 + movedistance2, 500, 500);
+    image(currentImg, 330 + movedistance1, 800/2 -80 + movedistance2, 500, 500);
   }
+  pop();
   fill(255, 0, 100);
   noStroke();
   ellipse(mouseX, mouseY, 12);
