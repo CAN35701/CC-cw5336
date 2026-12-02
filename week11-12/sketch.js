@@ -22,10 +22,10 @@ async function setup() {
 }
 
 async function mousePressed() {
-  if (mouseX >= windowWidth/2-350 && mouseX <= windowWidth/2+850 
-    && mouseY >= windowHeight/2-350 && mouseY <= windowHeight/2+250) {
-    lon = map(mouseX, windowWidth/2-350, windowWidth/2+850, -180, 180);
-    lat = map(mouseY, windowHeight/2-350, windowHeight/2+250, 90, -90);
+  if (mouseX >= windowWidth/2-175 && mouseX <= windowWidth/2+425
+    && mouseY >= windowHeight/2-175 && mouseY <= windowHeight/2+125) {
+    lon = map(mouseX, windowWidth/2-175, windowWidth/2+425, -180, 180);
+    lat = map(mouseY, windowHeight/2-175, windowHeight/2+125, 90, -90);
     await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
   }
 }
@@ -50,7 +50,8 @@ async function gotData(data) {
 function draw() {
   background(255);
   push();
-  translate(windowWidth/2-950, windowHeight/2-400);
+  translate(windowWidth/2-475, windowHeight/2-200);
+  scale(0.5); // sorry I draw it too big, this is the easiest way to fix it
   imageMode(CORNER);
   image(backgroundImg, 0, 0, 1900, 700);
   fill(0);
