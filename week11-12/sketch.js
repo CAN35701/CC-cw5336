@@ -17,7 +17,7 @@ async function setup() {
   await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
   backgroundImg = await loadImage("media/background.png");
   mapImg = await loadImage("media/worldmap.png");
-  // world map resource ⬇️
+  // I draw this map by myself, based on a reference map resource ⬇️
   // https://commons.wikimedia.org/wiki/File:BlankMap-Equirectangular.svg
 }
 
