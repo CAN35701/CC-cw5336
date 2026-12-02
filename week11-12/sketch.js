@@ -1,52 +1,84 @@
-/* Population of NYC in 1950
-
-Source: Population of NYC by borough 1940 - Today
-https://data.cityofnewyork.us/City-Government/New-York-City-Population-by-Borough-1950-2040/xywu-7bv9
-
-Data was cleaned up using Google Sheets before importing into this program. Read about this process here:
-https://docs.google.com/document/d/1xpCkKEDmZv6QD6SyWJRzm6IlX6yG84ZoYRUsLU6e82A/edit?tab=t.0#heading=h.tfjzonc10t0x
-
-Proportional Area Chart: https://datavizproject.com/data-type/proportional-area-chart/
-
-Goals:
-- Incorporate data from a CSV about NYC's population in 1950
-- Have the shape sizes correlate to the population of boroughs
-
-*/
-
-let nyc, nyc1950, totalPopulation;
-
-let boroughNames = [];
-let boroughHeight = [];
-let scaledSizes = [];
-
-// colors
-let c = ["black", "red", "orange", "yellow", "green", "purple"];
+let currentWeather, textInput, button, 
+    weatherCondition, currentImg, mapImg, backgroundImg;
+    // currentImg is like what I did last week
+let api = "https://api.openweathermap.org/data/2.5/weather?";
+let lat = 40;
+let lon = -74; 
+// Use latitude and longitude to get weather data
+// and use New York as default
+// https://openweathermap.org/api/current?collection=current_forecast#one
+let apiKey = "&APPID=bfff689dda00b6def9d8fa938358573f";// Already changed to my own API key
+let units = "&units=imperial";
+let movedistance1, movedistance2;
+let x = 0;
 
 async function setup() {
-  // load CSV Data
-  nyc = await loadTable(
-    "data/nyc_population_1950_clean.csv",
-    ",",
-    "header"
-  );
+  translate(windowWidth/2-950, windowHeight/2-400);
+  createCanvas(1900, 800);
+  textAlign(CENTER);
+  textSize(50);
+  await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
 
-  createCanvas(500, 500);
+  backgroundImg = await loadImage("media/background.png");
+  mapImg = await loadImage("media/worldmap.png");
+  // world map resource ⬇️
+  // https://commons.wikimedia.org/wiki/File:BlankMap-Equirectangular.svg
+}
 
-  // outputs arrays
-  nyc1950 = nyc.getColumn("1950").map(Number); // map(Number) converts from string to a number 
-  
-  boroughNames = nyc.getColumn("Borough");
+async function mousePressed() {
+  if (mouseX >= 600 && mouseX <= 1800 && mouseY >= 50 && mouseY <= 650) {
+    lon = map(mouseX, 600, 1800, -180, 180);
+    lat = map(mouseY, 50, 650, 90, -90);
+    await loadJSON(api+"lat="+lat+"&lon="+lon+apiKey+units, gotData, noData);
+  }
+}
 
-  totalPopulation = nyc1950[0];
-
-  // print to see data 
-  console.log(nyc1950, boroughNames, scaledSizes);
-
+async function gotData(data) { 
+  // cause I want to use await loadImage
+  currentWeather = data;
+  weatherCondition = currentWeather.weather[0].main;
+  if (weatherCondition == "Drizzle"){
+    weatherCondition = "Rain";
+  }else if (weatherCondition != "Clear" && weatherCondition != "Clouds"
+    && weatherCondition != "Rain" && weatherCondition != "Snow"
+    && weatherCondition != "Thunderstorm" && weatherCondition != "Fog") {
+    weatherCondition = "Fog";
+  } // https://openweathermap.org/api/weather-conditions
+  // there are many weather conditions, but I only draw 6 images
+  // so I will use fog image for unknown weather conditions
+  // and treat dizzle as rain
+  currentImg = await loadImage("media/" + weatherCondition + ".png");
 }
 
 function draw() {
+  background(255);
+  fill(0);
+  imageMode(CORNER);
+  image(backgroundImg, 0, 0, 1900, 700);
+  image(mapImg, 600, 50, 1200, 600);
+  if (currentWeather) {
+    textSize(30);
+    textStyle(BOLD);
+    text(currentWeather.name, 300, 120);//city name
+    text(weatherCondition, 300, height-250); //weather condition
+    textSize(50);
+    text(round(currentWeather.main.temp) + "°F", 300, height-180);
+    imageMode(CENTER);
+    angleMode(DEGREES);
+    x += 5;
+    movedistance1 = sin(x)*5;
+    movedistance2 = cos(x)*5;
+    image(currentImg, 330 + movedistance1, height/2 -80 + movedistance2, 500, 500);
+  }
+  fill(255, 0, 100);
+  noStroke();
+  ellipse(mouseX, mouseY, 12);
+  fill(255, 0, 100,40);
+  ellipse(mouseX, mouseY, 24);
+  fill(255, 0, 100,20);
+  ellipse(mouseX, mouseY, 36);
+}
 
-  background(220);
-
+function noData(data) {
+  console.log("Error - try again!");
 }
