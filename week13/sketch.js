@@ -130,8 +130,8 @@ function draw() {
   fill(0,150);
   rect(0,0,width,60);
   fill(255);
-  textSize(20);
-  text("No face or hand: Relax | Face only: Panic | Hand: Hide",10,25);
+  textSize(16);
+  text("No face or hand: Relax | Face only: Panic | Hand: Hide(Works better on a white background)",10,25);
   text("Label: "+label+" | Confidence: "+nf(confidence,0,2),10,50);
 }
 
