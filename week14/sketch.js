@@ -1,111 +1,142 @@
-//Most of the code for image recognition is based on 
-//https://docs.ml5js.org/#/reference/image-classifier-tm?id=examples
-//https://github.com/shfitz/code-for-dm-gy-6063/blob/main/Week12/01_imageClassify/sketch.js
-
+let canvasWidth = 1024;
+let canvasHeight = 768;
 let cursors = [];
-let numCursors = 60;
-let imageModelURL = "https://teachablemachine.withgoogle.com/models/LbyFgZDxj/";
-let classifier;
-let video;
-let label = "Model loading...";
-let confidence = 0.0;
+let numCursors = 20;
+// Test button
+let buttonX = 462;
+let buttonY = 364;
+let buttonWidth = 100;
+let buttonHeight = 40;
+let clickCount = 0;
 
-async function setup() {
-  classifier = await ml5.imageClassifier(imageModelURL);
-  createCanvas(800, 600).parent("main");
-
-  video = createCapture(VIDEO, { flipped: true });
-  video.size(320, 240);
-  video.hide();
-  classifier.classifyStart(video, gotResult);
-
-  // Use class to create cursors array
-  for (let i = 0; i < numCursors; i++) {
-    cursors.push(new Cursor(random(width), random(height)));
-  }
+function setup() {
+  createCanvas(canvasWidth,canvasHeight);
   angleMode(DEGREES);
+  noCursor(); //https://p5js.org/reference/p5/noCursor/
+  
+  // Create the cursor controlled by the user
+  cursors.push(new Cursor(width/2,height/2,true));
+
+  // Create autonomous cursors
+  for (let i = 0; i < numCursors; i++) {
+    cursors.push(new Cursor(random(width),random(height),false));
+  }
 }
 
 class Cursor {
-  constructor(x, y) {
+  constructor(x,y,controlled) {
     this.x = x;
     this.y = y;
+    this.controlled = controlled; //whether the cursor is controlled by a user
     this.angle = random(360);
-    this.normalSpeed = random(0.3, 0.8);
-    // speed is how maney pixels the cursor moves per frame
-    // normal is the basic unit
-    // random is to make the cursors more vivid and natural
-    this.speed = this.normalSpeed;
-    // this.speed is the actual speed, which will change based on the label
-
-    // set a hide point for “Hand”
-    // use random to spilt the canvass into 4 parts
-    if (random(1) < 0.5) {
-      this.hideX = random(0,80);
-    } else {
-      this.hideX = random(width-100,width-20);
-    }
-    if (random(1) < 0.5) {
-      this.hideY = random(60,140);
-    } else {
-      this.hideY = random(height-140,height-25);
-    }
+    this.normalSpeed = random(0.3,0.8); //basic speed
+    this.speed = this.normalSpeed; //current speed
+    this.offsetX = 0;//distance from the real cursor
+    this.offsetY = 0;
+    this.range = 80;//maximum distance from the real cursor
   }
+
+
+
   update() {
-    if (label === "Nobody") {
-      this.speed = lerp(this.speed, this.normalSpeed, 0.05);
-      //https://p5js.org/reference/p5/lerp/
-      //more smoothly transition between speeds
-      this.angle += random(-3,3);
-    } else if (label === "Human") {
-      this.speed = lerp(this.speed, 10*this.normalSpeed, 0.1);
-      this.angle += random(-15,15);
-    } else if (label === "Hand") {
-      // Move to the hiding spot
-      this.x = lerp(this.x,this.hideX,0.1);
-      this.y = lerp(this.y,this.hideY,0.1);
-      // Stop when reaching the hiding spot
-      if (dist(this.x,this.y,this.hideX,this.hideY) < 1) {
-        this.x = this.hideX;
-        this.y = this.hideY;
+    // Check if there are other cursors nearby
+    let nearby = false;
+    for (let i = 0; i < cursors.length; i++) {
+      if (cursors[i] !== this) {
+        let d = dist(this.x,this.y,cursors[i].x,cursors[i].y);
+        if (d < 60) {
+          nearby = true;
+        }
       }
     }
 
-    // Move the cursor
-    this.x += cos(this.angle)*this.speed;
-    this.y += sin(this.angle)*this.speed;
-    // use cos and sin to move things in a specific angle, 
-    // but still in the same distance(speed) 
+    if (this.controlled) {
+      // Mouse movement speed
+      //https://p5js.org/reference/p5/pmouseX/
+      //https://p5js.org/reference/p5/pmouseY/
+      let mouseSpeed = dist(mouseX,mouseY,pmouseX,pmouseY);
 
+      // Random movement
+      //https://p5js.org/reference/p5/lerp/
+      if (nearby) { //other cursors are nearby
+        this.speed = lerp(this.speed,20*this.normalSpeed,0.1);
+        this.angle += random(-60,60);
+        this.range = lerp(this.range,120,0.1);
+      } else if (mouseSpeed > 0) { // User is moving the mouse
+        this.speed = lerp(this.speed,10*this.normalSpeed,0.1);
+        this.angle += random(-30,30);
+        this.range = lerp(this.range,80,0.05);
+      } else { //auto movement
+        this.speed = lerp(this.speed,this.normalSpeed,0.05);
+        this.angle += random(-3,3);
+        this.range = lerp(this.range,80,0.05);
+      }
 
-    // Bounce
-    if (this.x < 0 || this.x > width-20) {
-      this.angle = 180-this.angle; 
+      // move based on the angle and speed
+      this.offsetX += cos(this.angle)*this.speed;
+      this.offsetY += sin(this.angle)*this.speed;
+
+      // Limit the movement range
+      let distance = dist(0,0,this.offsetX,this.offsetY);
+      // 0,0 is because the offset is relative to the mouse position,
+      // so the distance from the mouse is the distance from 0,0
+      if (distance > this.range) {
+        this.offsetX = this.offsetX/distance*this.range;
+        this.offsetY = this.offsetY/distance*this.range;
+        // ditance*distance = offsetX*offsetX + offsetY*offsetY
+        // When the distance is greater than the range
+        // What we need is range*range = offsetX*offsetX + offsetY*offsetY
+        // So we have to minimize them to 1 (use distance to divide them)
+        // Then multiply by the range to get the new offsetX and offsetY
+        this.angle += 180;
+      }
+      // Update the cursor position
+      this.x = mouseX+this.offsetX;
+      this.y = mouseY+this.offsetY;
+    } else {
+      // Move freely without a user
+      if (nearby) { //other cursors are nearby
+        this.speed = lerp(this.speed,10*this.normalSpeed,0.1);
+        this.angle += random(-30,30);
+      } else {
+        this.speed = lerp(this.speed,this.normalSpeed,0.05);
+        this.angle += random(-3,3);
+      }
+      this.x += cos(this.angle)*this.speed;
+      this.y += sin(this.angle)*this.speed;
+
+      // Bounce when reaching the edge of the canvas
+      if (this.x < 0 || this.x > width-20) {
+        this.angle = 180-this.angle;
+      }
+      if (this.y < 0 || this.y > height-25) {
+        this.angle = -this.angle;
+      }
     }
-    if (this.y<60 || this.y>height-25) {
-      this.angle = -this.angle;
+
+    // Keep the cursor inside the canvas
+    if (this.x < 0) {
+      this.x = 0;
     }
-    if (this.x<0) {
-      this.x=0;
+    if (this.x > width-20) {
+      this.x = width-20;
     }
-    if (this.x>width-20) { // cursor is 20*25
-      this.x=width-20;
-    }
-    if (this.y<60) {
-      this.y=60;
+    if (this.y < 0) {
+      this.y = 0;
     }
     if (this.y > height-25) {
       this.y = height-25;
     }
   }
+
+
   display() {
     push();
     translate(this.x,this.y);
-    fill(0);
-    stroke(255);
+    fill(255);
+    stroke(0);
     strokeWeight(1);
-
-    beginShape();// https://p5js.org/reference/p5/beginShape/
+    beginShape();
     vertex(0,0);
     vertex(0,20);
     vertex(5,15);
@@ -119,25 +150,32 @@ class Cursor {
 }
 
 function draw() {
-  image(video, 0, 0, width, height);
+  background(220);
 
-  for (let i=0; i<cursors.length; i++) {
+  // Draw the test button
+  fill(240);
+  stroke(0);
+  rect(buttonX,buttonY,buttonWidth,buttonHeight);
+  fill(0);
+  noStroke();
+  textSize(16);
+  textAlign(CENTER,CENTER);
+  text("Click: "+clickCount,buttonX+buttonWidth/2,buttonY+buttonHeight/2);
+
+  for (let i = 0; i < cursors.length; i++) {
     cursors[i].update();
     cursors[i].display();
   }
-
-  noStroke();
-  fill(0,150);
-  rect(0,0,width,60);
-  fill(255);
-  textSize(20);
-  text("No face or hand: Relax | Face only: Panic | Hand: Hide",10,25);
-  text("Label: "+label+" | Confidence: "+nf(confidence,0,2),10,50);
 }
 
-// Callback function for when classification has finished
-function gotResult(results) {
-  //console.log(results[0].label);
-  label = results[0].label;
-  confidence = results[0].confidence;
+function mousePressed() {
+  // Use the position of the virtual cursor instead of the real cursor
+  let x = cursors[0].x;
+  let y = cursors[0].y;
+
+  // Check if the virtual cursor is inside the button
+  if (x > buttonX && x < buttonX+buttonWidth &&
+      y > buttonY && y < buttonY+buttonHeight) {
+    clickCount++;
+  }
 }
