@@ -1,15 +1,20 @@
-
-let canvasWidth = 1024;
-let canvasHeight = 768;
+let canvasWidth = 1000;
+let canvasHeight = 750;
 let cursors = [];
 let userCursors = [];
-let numCursors = 20;
+let numCursors = 24;
 
 // For multiplayer ⬇️
 // https://github.com/jbakse/p5.party
 let me;
 let guests;
 let shared;
+
+// For color button ⬇️
+let buttonX = 432;
+let buttonY = 364;
+let buttonW = 160;
+let buttonH = 40;
 
 
 async function setup() {
@@ -22,7 +27,7 @@ async function setup() {
   // Connect to the server
   await partyConnect("wss://demoserver.p5party.org","cursor_project_v1");
   // Load shared user data
-  me = await partyLoadMyShared({x:mouseX,y:mouseY}); // My mouse position
+  me = await partyLoadMyShared({x:mouseX,y:mouseY,cursorColor:0}); // My mouse position + color
   guests = partyLoadGuestShareds(); // All the users' mouse position
 
   // Create shared data
@@ -50,6 +55,7 @@ class Cursor {
     this.prevMouseX = x;// Save the position before change it
     this.prevMouseY = y;
     this.controlled = controlled; //whether the cursor is controlled by a user
+    //this.color = random(255);
     this.angle = random(360);
     this.normalSpeed = random(0.3,0.8); //basic speed
     this.speed = this.normalSpeed; //current speed
@@ -179,11 +185,24 @@ function drawCursor(x,y) {
   pop();
 }
 
+function drawButton() {
+  push();
+  fill(240);
+  stroke(0);
+  strokeWeight(1);
+  rect(buttonX,buttonY,buttonW,buttonH);
 
+  fill(0);
+  noStroke();
+  textSize(16);
+  textAlign(CENTER,CENTER);
+  text("Change Color",buttonX+buttonW/2,buttonY+buttonH/2);
+  pop();
+}
 
 function draw() {
   background(220);
-  
+  drawButton();
 
   // Only the host updates the cursors
   //https://p5party.org/examples/is_host/
@@ -234,7 +253,6 @@ function draw() {
     text("Guest",10,20);
   }
   text("Users: "+guests.length,10,40);
-  text("User cursors: "+userCursors.length,10,60);
 }
 
 function mouseMoved(e) {
