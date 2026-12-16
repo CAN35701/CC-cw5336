@@ -4,8 +4,8 @@ let cursors = [];
 let userCursors = [];
 let numCursors = 24;
 
-// For multiplayer ⬇️
-// https://github.com/jbakse/p5.party
+//For multiplayer ⬇️
+//https://github.com/jbakse/p5.party
 let me;
 let guests;
 let shared;
@@ -18,25 +18,25 @@ async function setup() {
 
   //https://p5party.org/examples/hello_party_v2/
   //https://github.com/jbakse/p5.party#p5js-2
-  // Connect to the server
-  await partyConnect("wss://demoserver.p5party.org","cursor_project_v1");
-  // Load shared user data
-  me = await partyLoadMyShared({x:mouseX,y:mouseY}); // My mouse position
-  guests = partyLoadGuestShareds(); // All the users' mouse position
+  //Connect to the server
+  await partyConnect("wss://demoserver.p5party.org","cursor_project_test");
+  //Load shared user data
+  me = await partyLoadMyShared({x:mouseX,y:mouseY}); //My mouse position
+  guests = partyLoadGuestShareds(); //All the users' mouse position
 
-  // Create shared data
+  //Create shared data
   //https://p5party.org/examples/is_host/
   shared = await partyLoadShared("world",{positions:[]});
   
-  // Create the cursor controlled by the user
+  //Create the cursor controlled by the user
   //userCursors.push(new Cursor(mouseX,mouseY,true));
-  // Sorry, I haven't figured out how to assign a fixed ID to each user,
-  // so when a user refreshes or leaves, the whole array will change
-  // But the cursor will automatically return to its allowed range if it moves too far away
-  // And we can add cursors based on user number
+  //Sorry, I haven't figured out how to assign a fixed ID to each user,
+  //so when a user refreshes or leaves, the whole array will change
+  //But the cursor will automatically return to its allowed range if it moves too far away
+  //And we can add cursors based on user number
 
 
-  // Create auto cursors
+  //Create auto cursors
   for (let i = 0; i < numCursors; i++) {
     cursors.push(new Cursor(random(width),random(height),false));
   }
@@ -46,7 +46,7 @@ class Cursor {
   constructor(x,y,controlled) {
     this.x = x;
     this.y = y;
-    this.prevMouseX = x;// Save the position before change it
+    this.prevMouseX = x;//Save the position before change it
     this.prevMouseY = y;
     this.controlled = controlled; //whether the cursor is controlled by a user
     this.angle = random(360);
@@ -56,9 +56,9 @@ class Cursor {
     this.offsetY = 0;
     this.range = 80;//maximum distance from the real cursor
   }
-  update(mx,my) { // the host is not the only user that can control the cursor
-    // so we use mx,my to name the mouseX,mouseY
-    // Check if there are other cursors nearby
+  update(mx,my) { //the host is not the only user that can control the cursor
+    //so we use mx,my to name the mouseX,mouseY
+    //Check if there are other cursors nearby
     let nearby = false;
     for (let i = 0; i < cursors.length; i++) {
       if (cursors[i] !== this) {
@@ -78,21 +78,21 @@ class Cursor {
     }
 
     if (this.controlled) {
-      // Mouse movement speed
+      //Mouse movement speed
       //https://p5js.org/reference/p5/pmouseX/
       //https://p5js.org/reference/p5/pmouseY/
-      // (old version use pmouse to test)
+      //(old version use pmouse to test)
       let mouseSpeed = dist(mx,my,this.prevMouseX,this.prevMouseY);
       this.prevMouseX = mx;
       this.prevMouseY = my;
 
-      // Random movement
+      //Random movement
       //https://p5js.org/reference/p5/lerp/
       if (nearby) { //other cursors are nearby
         this.speed = lerp(this.speed,20*this.normalSpeed,0.1);
         this.angle += random(-60,60);
         this.range = lerp(this.range,120,0.1);
-      } else if (mouseSpeed > 0) { // User is moving the mouse
+      } else if (mouseSpeed > 0) { //User is moving the mouse
         this.speed = lerp(this.speed,10*this.normalSpeed,0.1);
         this.angle += random(-30,30);
         this.range = lerp(this.range,80,0.05);
@@ -102,29 +102,29 @@ class Cursor {
         this.range = lerp(this.range,80,0.05);
       }
 
-      // move based on the angle and speed
+      //move based on the angle and speed
       this.offsetX += cos(this.angle)*this.speed;
       this.offsetY += sin(this.angle)*this.speed;
 
-      // Limit the movement range
+      //Limit the movement range
       let offdistance = dist(0,0,this.offsetX,this.offsetY);
-      // 0,0 is because the offset is relative to the mouse position,
-      // so the distance from the mouse is the distance from 0,0
+      //0,0 is because the offset is relative to the mouse position,
+      //so the distance from the mouse is the distance from 0,0
       if (offdistance > this.range) {
         this.offsetX = this.offsetX/offdistance*this.range;
         this.offsetY = this.offsetY/offdistance*this.range;
-        // ditance*distance = offsetX*offsetX + offsetY*offsetY
-        // When the distance is greater than the range
-        // What we need is range*range = offsetX*offsetX + offsetY*offsetY
-        // So we have to minimize them to 1 (use distance to divide them)
-        // Then multiply by the range to get the new offsetX and offsetY
+        //ditance*distance = offsetX*offsetX + offsetY*offsetY
+        //When the distance is greater than the range
+        //What we need is range*range = offsetX*offsetX + offsetY*offsetY
+        //So we have to minimize them to 1 (use distance to divide them)
+        //Then multiply by the range to get the new offsetX and offsetY
         this.angle += 180;
       }
-      // Update the cursor position
+      //Update the cursor position
       this.x = mx+this.offsetX;
       this.y = my+this.offsetY;
     } else { 
-      // Move freely without a user
+      //Move freely without a user
       if (nearby) { //other cursors are nearby
         this.speed = lerp(this.speed,10*this.normalSpeed,0.1);
         this.angle += random(-30,30);
@@ -135,7 +135,7 @@ class Cursor {
       this.x += cos(this.angle)*this.speed;
       this.y += sin(this.angle)*this.speed;
 
-      // Bounce when reaching the edge of the canvas
+      //Bounce when reaching the edge of the canvas
       if (this.x < 0 || this.x > width-20) {
         this.angle = 180-this.angle;
       }
@@ -144,7 +144,7 @@ class Cursor {
       }
     }
 
-    // Keep the cursor inside the canvas
+    //Keep the cursor inside the canvas
     if (this.x < 0) {
       this.x = 0;
     }
@@ -184,14 +184,14 @@ function draw() {
   background(220);
   
 
-  // Only the host updates the cursors
+  //Only the host updates the cursors
   //https://p5party.org/examples/is_host/
   if (partyIsHost()) {
-    // Add user cursors
+    //Add user cursors
     if (userCursors.length < guests.length) {
       userCursors.push(new Cursor(guests[userCursors.length].x,guests[userCursors.length].y,true));
     }
-    // Remove user cursors
+    //Remove user cursors
     if (userCursors.length > guests.length) {
       userCursors.pop();
     }
@@ -204,7 +204,7 @@ function draw() {
       cursors[i].update();
     }
 
-    // Collect the positions of all cursors
+    //Collect the positions of all cursors
     let cursorPositions = [];
     for (let i = 0; i < userCursors.length; i++) {
       cursorPositions.push({x:userCursors[i].x,y:userCursors[i].y});
@@ -213,16 +213,16 @@ function draw() {
       cursorPositions.push({x:cursors[i].x,y:cursors[i].y});
     }
 
-    // Share all cursor positions
+    //Share all cursor positions
     partySetShared(shared,{positions:cursorPositions});
   }
 
-  // draw cursors
+  //draw cursors
   for (let i = 0; i < shared.positions.length; i++) {
     drawCursor(shared.positions[i].x,shared.positions[i].y);
   }
 
-  // Check if the user is the host
+  //Check if the user is the host
   //https://p5party.org/examples/is_host/
   fill(0);
   noStroke();
@@ -233,7 +233,6 @@ function draw() {
     text("Guest",10,20);
   }
   text("Users: "+guests.length,10,40);
-  text("User cursors: "+userCursors.length,10,60);
 }
 
 function mouseMoved(e) {
