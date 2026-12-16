@@ -196,6 +196,12 @@
   <p>When any cursor moves over a folder, whether it is controlled by a player or not, the folder becomes slightly larger and is covered by a transparent blue rectangle, just like selecting an icon on a computer desktop.</p>
   <p>So the user now exists in this world in two different forms: a cursor that they can partially control, and a folder that follows the movement of their body.</p>
   <p>However, there are some issues. Since I haven’t found a way to give each player a unique ID, there’s a high probability that the `userCursors` array will get messed up when guests refresh their page (while refreshing the host's page may reset all cursor states). But if you want to cause chaos or randomly grab someone else's colored cursor, it's hard to say whether this is a bug or a feature.</p>
+ 
+  <h3>Updates2 After Today's Playtest (12/16)</h3>
+  <p>After today's playtest with my classmates, I received some feedback about adding more interactions to the folders and making the cursors more expressive.</p>
+  <p>Instead of counting how many times a folder is clicked, I added a score that increases when there are cursors within the folder's range. The more cursors stay around a folder, the faster its score increases.</p>
+  <p>I also added some random animal sounds. When a cursor gets very close to a other cursor (20), it makes a random animal sound. I think these sounds make the cursors feel more like little creatures living on the desktop. Currently, the sounds are only played on the host's computer.</p>
+  <p>Another suggestion was to reveal the user's face when their folder is selected, which I would like to explore in the future. However, this would require me to find a way to share images between different users.</p>
   <p><a href="index.html" target="_blank">Link to Final Version</a>Please do not open this link and this description file at the same time, or your computer may freeze.</p>
   <div style="text-align: center;">
     <iframe src="index.html"style="width: 100%; height: 850px; border: none;">

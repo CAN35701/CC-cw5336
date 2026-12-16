@@ -28,6 +28,8 @@ let options = { maxFaces: 1, refineLandmarks: false, flipHorizontal: true };
 let folderW = 60;
 let folderH = 45;
 
+//For animal sounds ⬇️
+let animalSounds = [];
 
 async function setup() {
   createCanvas(canvasWidth,canvasHeight);
@@ -36,6 +38,15 @@ async function setup() {
 
   imageMode(CENTER);
   bgImage = await loadImage("media/windows.jpg");
+  animalSounds.push(await loadSound("media/cow.MP3"));
+  animalSounds.push(await loadSound("media/dog.MP3"));
+  animalSounds.push(await loadSound("media/dog3.MP3"));
+  animalSounds.push(await loadSound("media/duck.MP3"));
+  animalSounds.push(await loadSound("media/duck2.MP3"));
+  animalSounds.push(await loadSound("media/elephant.MP3"));
+  animalSounds.push(await loadSound("media/frog.MP3"));
+  animalSounds.push(await loadSound("media/horse.MP3"));
+  animalSounds.push(await loadSound("media/sheep.MP3"));
 
   //face tracking, copy from week 10 assignment
   //https://docs.ml5js.org/#/reference/facemesh
@@ -91,6 +102,9 @@ class Cursor {
     this.moveX = 0;//distance from the real cursor
     this.moveY = 0;
     this.range = 80;//maximum distance from the real cursor
+
+    //This is about folder⬇️ I put it here too svae it with the same user‘s cursor
+    this.folderClicks = 0; //Times my folder has been clicked
   }
   update(mx,my) { //the host is not the only user that can control the cursor
     //so we use mx,my to name the mouseX,mouseY
@@ -101,6 +115,10 @@ class Cursor {
         let d = dist(this.x,this.y,cursors[i].x,cursors[i].y);
         if (d < 60) {
           nearby = true;
+          if (d < 10) {
+            let sound = random(animalSounds);
+            sound.play();
+          }
         }
       }
     }
@@ -109,9 +127,14 @@ class Cursor {
         let d = dist(this.x,this.y,userCursors[i].x,userCursors[i].y);
         if (d < 60) {
           nearby = true;
+          if(d<10){
+            let sound = random(animalSounds);
+            sound.play();
+          }
         }
       }
     }
+
 
     if (this.controlled) {
       //Mouse movement speed
@@ -358,9 +381,10 @@ function draw() {
           if (cursorPositions[j].x > x-folderW/2 && cursorPositions[j].x < x+folderW/2
               && cursorPositions[j].y > y-folderH/2 && cursorPositions[j].y < y+folderH/2) {
             selected = true;
+            userCursors[i].folderClicks += 1;
           }
         }
-        folderPositions.push({x:x,y:y,selected:selected});
+        folderPositions.push({x:x,y:y,selected:selected,clicks:userCursors[i].folderClicks});
       }
     }
     //Share all cursor&folder positions
@@ -388,6 +412,12 @@ function draw() {
     } else {
       drawFolder(x,y);
     }
+    //Show folder score
+    fill(255);
+    noStroke();
+    textSize(14);
+    textAlign(CENTER,TOP);
+    text(shared.folders[i].clicks,x,y+folderH/2+8);
     folderW = 60;
     folderH = 45;
     pop();
